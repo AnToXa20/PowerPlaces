@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generator: Adobe Illustrator 25.4.1, SVG Export Plug-In . SVG Version: 6.00 Build 0)  -->
+<svg version="1.1" id="Слой_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
+	 viewBox="0 0 200 200" style="enable-background:new 0 0 200 200;" xml:space="preserve">
+<style type="text/css">
+	.st0{fill:url(#SVGID_1_);}
+	.st1{display:none;opacity:0.5;enable-background:new    ;}
+	.st2{opacity:0.4;enable-background:new    ;}
+	.st3{fill:none;stroke:url(#SVGID_00000116951851364281600030000006055857234021010090_);stroke-width:10;stroke-linecap:round;}
+</style>
+<linearGradient id="SVGID_1_" gradientUnits="userSpaceOnUse" x1="-198.005" y1="400.005" x2="-197.005" y2="399.005" gradientTransform="matrix(200 0 0 -200 39601 80001)">
+	<stop  offset="0" style="stop-color:#2D004D"/>
+	<stop  offset="0.5" style="stop-color:#1A0033"/>
+	<stop  offset="1" style="stop-color:#000000"/>
+</linearGradient>
+<rect class="st0" width="200" height="200"/>
+<g class="st1">
+	
+		<image style="display:inline;overflow:visible;" width="244" height="244" xlink:href="7ABD7ABA.png"  transform="matrix(1 0 0 1 -22 -22)">
+	</image>
+</g>
+<g class="st2">
+	<image style="overflow:visible;" width="185" height="170" xlink:href="7ABD7ABE.png"  transform="matrix(1 0 0 1 9 26)">
+	</image>
+</g>
+<linearGradient id="SVGID_00000119084959003272674660000003999861715560539052_" gradientUnits="userSpaceOnUse" x1="-195.3324" y1="398.9263" x2="-194.3669" y2="397.9608" gradientTransform="matrix(43.1251 67.3812 67.3812 -43.1251 -18266.8105 30469.0664)">
+	<stop  offset="0" style="stop-color:#FF00FF"/>
+	<stop  offset="1" style="stop-color:#8B00FF"/>
+</linearGradient>
+<path style="fill:none;stroke:url(#SVGID_00000119084959003272674660000003999861715560539052_);stroke-width:10;stroke-linecap:round;" d="
+	M56.2,73.1l82.1,0.9l-39,66.5l-21.6-33.7"/>
+</svg>

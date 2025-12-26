@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             xmlns:vm="clr-namespace:PowerPlaces.ViewModels"
+             x:Class="PowerPlaces.Views.AccountPage"
+             Title="Аккаунт"
+             BackgroundColor="#0B0B0F">
+
+    <ContentPage.BindingContext>
+        <vm:AccountViewModel />
+    </ContentPage.BindingContext>
+
+    <Grid RowDefinitions="*,Auto" Padding="0">
+        
+        <ScrollView Grid.Row="0">
+            <StackLayout Padding="20" Spacing="16">
+                
+                <StackLayout IsVisible="{Binding IsLoggedIn}"
+                             Spacing="20">
+                    
+                    <Frame BorderColor="#6A00FF"
+                           BackgroundColor="#1a1a2e"
+                           CornerRadius="12"
+                           Padding="16"
+                           HasShadow="True">
+                        <StackLayout Spacing="8">
+                            <Label Text="&#x0421;&#x0442;&#x0430;&#x0442;&#x0443;&#x0441; &#x0430;&#x043a;&#x043a;&#x0430;&#x0443;&#x043d;&#x0442;&#x0430;"
+                                   FontSize="16"
+                                   FontAttributes="Bold"
+                                   TextColor="#FFFFFF" />
+                            
+                            <Label Text="&#x0412;&#x044b; &#x0432;&#x043e;&#x0448;&#x043b;&#x0438; &#x043a;&#x0430;&#x043a;:"
+                                   FontSize="13"
+                                   TextColor="#9D6CFF" />
+                            
+                            <Label Text="{Binding CurrentUserEmail}"
+                                   FontSize="14"
+                                   FontAttributes="Bold"
+                                   TextColor="#9D6CFF" />
+                        </StackLayout>
+                    </Frame>
+                    
+                    <Button Text="&#x0412;&#x044b;&#x0445;&#x043e;&#x0434;"
+                            Command="{Binding LogoutCommand}"
+                            BackgroundColor="#6A00FF"
+                            TextColor="White"
+                            FontSize="16"
+                            FontAttributes="Bold"
+                            CornerRadius="12"
+                            Padding="15" />
+                    
+                    <ActivityIndicator IsRunning="{Binding IsLoading}"
+                                       IsVisible="{Binding IsLoading}"
+                                       Color="#9D6CFF"
+                                       Scale="1.2" />
+                    
+                    <Label Text="&#x041f;&#x043e;&#x0441;&#x043b;&#x0435; &#x0432;&#x044b;&#x0445;&#x043e;&#x0434;&#x0430; &#x0432;&#x0430;&#x043c; &#x043f;&#x043e;&#x0442;&#x0440;&#x0435;&#x0431;&#x0443;&#x0435;&#x0442;&#x0441;&#x044f; &#x0441;&#x043d;&#x043e;&#x0432;&#x0430; &#x0432;&#x043e;&#x0439;&#x0442;&#x0438;, &#x0447;&#x0442;&#x043e;&#x0431;&#x044b; &#x043f;&#x043e;&#x043b;&#x0443;&#x0447;&#x0438;&#x0442;&#x044c; &#x0434;&#x043e;&#x0441;&#x0442;&#x0443;&#x043f; &#x043a; &#x0441;&#x0432;&#x043e;&#x0438;&#x043c; &#x043c;&#x0435;&#x0441;&#x0442;&#x0430;&#x043c;."
+                           FontSize="12"
+                           TextColor="#B0B0B0"
+                           HorizontalOptions="Center"
+                           HorizontalTextAlignment="Center" />
+                </StackLayout>
+                
+                <StackLayout IsVisible="{Binding IsLoggedIn, Converter={StaticResource InvertedBoolConverter}}"
+                             Spacing="12">
+                    <StackLayout IsVisible="{Binding SelectedTabIndex, Converter={StaticResource IntToBoolConverter}, ConverterParameter=0}"
+                                 Spacing="16">
+                        
+                        <Frame BorderColor="Transparent"
+                               BackgroundColor="#6A00FF"
+                               CornerRadius="12"
+                               Padding="20"
+                               HasShadow="False"
+                               Margin="0,0,0,10">
+                            <Label Text="&#x0412;&#x0445;&#x043e;&#x0434;" 
+                                   FontSize="28" 
+                                   FontAttributes="Bold" 
+                                   HorizontalOptions="Center"
+                                   TextColor="White" />
+                        </Frame>
+                        
+                        <Entry Placeholder="&#x042d;&#x043b;&#x0435;&#x043a;&#x0442;&#x0440;&#x043e;&#x043d;&#x043d;&#x0430;&#x044f; &#x043f;&#x043e;&#x0447;&#x0442;&#x0430;" 
+                               Text="{Binding Email}" 
+                               Keyboard="Email"
+                               BackgroundColor="#333333"
+                               TextColor="#FFFFFF"
+                               PlaceholderColor="#888888"
+                               FontSize="14"
+                               Margin="0,0,0,12" />
+                        
+                        <Entry Placeholder="&#x041f;&#x0430;&#x0440;&#x043e;&#x043b;&#x044c;" 
+                               Text="{Binding Password}" 
+                               IsPassword="True"
+                               BackgroundColor="#333333"
+                               TextColor="#FFFFFF"
+                               PlaceholderColor="#888888"
+                               FontSize="14"
+                               Margin="0,0,0,20" />
+                        
+                        <Button Text="&#x0412;&#x0445;&#x043e;&#x0434;" 
+                                Command="{Binding LoginCommand}"
+                                BackgroundColor="#6A00FF"
+                                TextColor="White"
+                                FontSize="16"
+                                FontAttributes="Bold"
+                                CornerRadius="16"
+                                Padding="15,12"
+                                Margin="0,0,0,16" />
+                        
+                        <Label Text="{Binding StatusMessage}"
+                               TextColor="{Binding StatusMessageColor, StringFormat='{0}'}"
+                               HorizontalOptions="Center"
+                               FontSize="13"
+                               IsVisible="{Binding StatusMessage, Converter={StaticResource StringNotEmptyConverter}}" />
+                        
+                        <ActivityIndicator IsRunning="{Binding IsLoading}"
+                                           IsVisible="{Binding IsLoading}"
+                                           Color="#9D6CFF"
+                                           Scale="1.2"
+                                           Margin="0,10,0,0" />
+                        
+                        <Label Text="&#x041d;&#x0435; &#x0437;&#x0430;&#x0440;&#x0435;&#x0433;&#x0438;&#x0441;&#x0442;&#x0440;&#x0438;&#x0440;&#x043e;&#x0432;&#x0430;&#x043d;&#x044b;? &#x0421;&#x043e;&#x0437;&#x0434;&#x0430;&#x0439;&#x0442;&#x0435; &#x0430;&#x043a;&#x043a;&#x0430;&#x0443;&#x043d;&#x0442;"
+                               FontSize="12"
+                               TextColor="#9D6CFF"
+                               HorizontalOptions="Center"
+                               HorizontalTextAlignment="Center"
+                               Margin="0,20,0,0" />
+                    </StackLayout>
+
+                    <StackLayout IsVisible="{Binding SelectedTabIndex, Converter={StaticResource IntToBoolConverter}, ConverterParameter=1}"
+                                 Spacing="16">
+                        
+                        <Frame BorderColor="Transparent"
+                               BackgroundColor="#6A00FF"
+                               CornerRadius="12"
+                               Padding="20"
+                               HasShadow="False"
+                               Margin="0,0,0,10">
+                            <Label Text="&#x0421;&#x043e;&#x0437;&#x0434;&#x0430;&#x0442;&#x044c; &#x0430;&#x043a;&#x043a;&#x0430;&#x0443;&#x043d;&#x0442;" 
+                                   FontSize="28" 
+                                   FontAttributes="Bold" 
+                                   HorizontalOptions="Center"
+                                   TextColor="White" />
+                        </Frame>
+                        
+                        <Entry Placeholder="&#x042d;&#x043b;&#x0435;&#x043a;&#x0442;&#x0440;&#x043e;&#x043d;&#x043d;&#x0430;&#x044f; &#x043f;&#x043e;&#x0447;&#x0442;&#x0430;" 
+                               Text="{Binding Email}" 
+                               Keyboard="Email"
+                               BackgroundColor="#333333"
+                               TextColor="#FFFFFF"
+                               PlaceholderColor="#888888"
+                               FontSize="14"
+                               Margin="0,0,0,12" />
+                        
+                        <Entry Placeholder="&#x041f;&#x0430;&#x0440;&#x043e;&#x043b;&#x044c; (&#x043c;&#x0438;&#x043d;&#x0438;&#x043c;&#x0443;&#x043c; 6 &#x0441;&#x0438;&#x043c;&#x0432;&#x043e;&#x043b;&#x043e;&#x0432;)" 
+                               Text="{Binding Password}" 
+                               IsPassword="True"
+                               BackgroundColor="#333333"
+                               TextColor="#FFFFFF"
+                               PlaceholderColor="#888888"
+                               FontSize="14"
+                               Margin="0,0,0,20" />
+                        
+                        <Button Text="&#x0420;&#x0435;&#x0433;&#x0438;&#x0441;&#x0442;&#x0440;&#x0430;&#x0446;&#x0438;&#x044f;" 
+                                Command="{Binding RegisterCommand}"
+                                BackgroundColor="#6A00FF"
+                                TextColor="White"
+                                FontSize="16"
+                                FontAttributes="Bold"
+                                CornerRadius="16"
+                                Padding="15,12"
+                                Margin="0,0,0,16" />
+                        
+                        <Label Text="{Binding StatusMessage}"
+                               TextColor="{Binding StatusMessageColor, StringFormat='{0}'}"
+                               HorizontalOptions="Center"
+                               FontSize="13"
+                               IsVisible="{Binding StatusMessage, Converter={StaticResource StringNotEmptyConverter}}" />
+                        
+                        <ActivityIndicator IsRunning="{Binding IsLoading}"
+                                           IsVisible="{Binding IsLoading}"
+                                           Color="#9D6CFF"
+                                           Scale="1.2"
+                                           Margin="0,10,0,0" />
+                        
+                        <Label Text="&#x0423;&#x0436;&#x0435; &#x0435;&#x0441;&#x0442;&#x044c; &#x0430;&#x043a;&#x043a;&#x0430;&#x0443;&#x043d;&#x0442;? &#x0412;&#x043e;&#x0439;&#x0434;&#x0438;&#x0442;&#x0435;"
+                               FontSize="12"
+                               TextColor="#9D6CFF"
+                               HorizontalOptions="Center"
+                               HorizontalTextAlignment="Center"
+                               Margin="0,20,0,0" />
+                    </StackLayout>
+                </StackLayout>
+            </StackLayout>
+        </ScrollView>
+        
+        <Grid Grid.Row="1" 
+              ColumnDefinitions="*,*" 
+              Padding="10"
+              BackgroundColor="#0B0B0F"
+              IsVisible="{Binding IsLoggedIn, Converter={StaticResource InvertedBoolConverter}}">
+            
+            <Button Grid.Column="0"
+                    Text="&#x0412;&#x0445;&#x043e;&#x0434;"
+                    Command="{Binding SelectLoginTabCommand}"
+                    BackgroundColor="{Binding SelectedTabIndex, Converter={StaticResource TabIndexToColorConverter}, ConverterParameter='Login'}"
+                    TextColor="White"
+                    FontSize="16"
+                    FontAttributes="Bold"
+                    CornerRadius="12"
+                    Margin="0,0,5,0"
+                    Padding="15"/>
+            
+            <Button Grid.Column="1"
+                    Text="&#x0420;&#x0435;&#x0433;&#x0438;&#x0441;&#x0442;&#x0440;&#x0430;&#x0446;&#x0438;&#x044f;"
+                    Command="{Binding SelectRegistrationTabCommand}"
+                    BackgroundColor="{Binding SelectedTabIndex, Converter={StaticResource TabIndexToColorConverter}, ConverterParameter='Register'}"
+                    TextColor="White"
+                    FontSize="16"
+                    FontAttributes="Bold"
+                    CornerRadius="12"
+                    Margin="5,0,0,0"
+                    Padding="15"/>
+        </Grid>
+    </Grid>
+
+</ContentPage>

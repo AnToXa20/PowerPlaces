@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="PowerPlaces.Views.AddPlacePage"
+    Title="Добавить место"
+    BackgroundColor="#0B0B0F">
+
+    <VerticalStackLayout Padding="20" Spacing="15">
+        
+        <!-- Title -->
+        <Label Text="Название *" FontSize="14" FontAttributes="Bold" TextColor="#FFFFFF" />
+        <Entry 
+            x:Name="TitleEntry"
+            Placeholder="Название места (обязательно)"
+            Text="{Binding Title}"
+            BackgroundColor="#333333"
+            TextColor="#FFFFFF"
+            PlaceholderColor="#888888"
+            FontSize="14" />
+
+        <!-- Description -->
+        <Label Text="Описание" FontSize="14" FontAttributes="Bold" TextColor="#FFFFFF" />
+        <Editor
+            x:Name="DescriptionEditor"
+            Placeholder="Дополнительные сведения о месте"
+            Text="{Binding Description}"
+            BackgroundColor="#333333"
+            TextColor="#FFFFFF"
+            PlaceholderColor="#888888"
+            FontSize="14"
+            HeightRequest="100" />
+
+        <!-- Tags -->
+        <Label Text="Теги (через запятую)" FontSize="14" FontAttributes="Bold" TextColor="#FFFFFF" />
+        <Entry
+            x:Name="TagsEntry"
+            Placeholder="например: священное, древнее, мистическое"
+            Text="{Binding Tags}"
+            BackgroundColor="#333333"
+            TextColor="#FFFFFF"
+            PlaceholderColor="#888888"
+            FontSize="14" />
+
+        <!-- Photo -->
+        <Label Text="Фото" FontSize="14" FontAttributes="Bold" TextColor="#FFFFFF" />
+        <Frame BorderColor="#6A00FF" BackgroundColor="#1a1a2e" Padding="10" CornerRadius="8" HasShadow="False">
+            <StackLayout Orientation="Horizontal" Spacing="10">
+                <Label 
+                    Text="{Binding PhotoPath, StringFormat='📸 {0}'}"
+                    VerticalOptions="Center"
+                    FontSize="12"
+                    LineBreakMode="TailTruncation"
+                    HorizontalOptions="FillAndExpand"
+                    TextColor="#E0E0E0" />
+                <Button
+                    Text="Галерея"
+                    Command="{Binding PickPhotoCommand}"
+                    BackgroundColor="#6A00FF"
+                    TextColor="White"
+                    WidthRequest="100"
+                    Padding="10,5"
+                    CornerRadius="8" />
+                <Button
+                    Text="Камера"
+                    Command="{Binding TakePhotoCommand}"
+                    BackgroundColor="#6A00FF"
+                    TextColor="White"
+                    WidthRequest="100"
+                    Padding="10,5"
+                    CornerRadius="8" />
+            </StackLayout>
+        </Frame>
+        
+        <!-- Collection View для превью фотографий -->
+        <CollectionView
+            ItemsSource="{Binding PhotoPreviews}"
+            EmptyView="Фото не выбраны"
+            BackgroundColor="#1a1a2e">
+            
+            <CollectionView.ItemTemplate>
+                <DataTemplate>
+                    <Frame CornerRadius="8" Padding="0" Margin="4" HasShadow="True" BorderColor="#6A00FF">
+                        <Image 
+                            Source="{Binding ., Converter={StaticResource PhotoPathToImageSourceConverter}}"
+                            Aspect="AspectFill"
+                            HeightRequest="100" />
+                    </Frame>
+                </DataTemplate>
+            </CollectionView.ItemTemplate>
+        </CollectionView>
+
+        <!-- Spacer -->
+        <BoxView HeightRequest="20" />
+
+        <!-- Save Button -->
+        <Button
+            Text="Сохранить место"
+            Command="{Binding SaveCommand}"
+            IsEnabled="{Binding IsFormValid}"
+            Padding="10,15"
+            CornerRadius="16"
+            BackgroundColor="#6A00FF"
+            TextColor="White"
+            FontAttributes="Bold" />
+
+        <!-- Cancel Button -->
+        <Button
+            x:Name="CancelButton"
+            Text="Отмена"
+            Padding="10,15"
+            CornerRadius="16"
+            BackgroundColor="#6A00FF"
+            TextColor="White"
+            FontAttributes="Bold"
+            Clicked="OnCancelButtonClicked" />
+
+    </VerticalStackLayout>
+
+</ContentPage>

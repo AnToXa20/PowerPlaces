@@ -1,0 +1,564 @@
+<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Map</title>
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+
+    <style>
+        html, body {
+            height: 100%;
+            margin: 0;
+            padding: 0;
+        }
+
+        #map {
+            height: 100%;
+            width: 100%;
+        }
+
+        /* Custom marker icons */
+        .user-marker-icon {
+            width: 32px;
+            height: 32px;
+            background-color: #FF0000;
+            border: 3px solid #FFFFFF;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .place-marker-icon {
+            width: 32px;
+            height: 32px;
+            background-color: #2196F3;
+            border: 3px solid #FFFFFF;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        }
+    </style>
+</head>
+
+<body>
+    <div id="map"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <script>
+        // Create custom icons using Leaflet's DivIcon
+        var userMarkerIcon = L.divIcon({
+            className: 'user-marker-icon',
+            html: '📍',
+            iconSize: [32, 32],
+            iconAnchor: [16, 16],
+            popupAnchor: [0, -16]
+        });
+
+        var placeMarkerIcon = L.divIcon({
+            className: 'place-marker-icon',
+            html: '📍',
+            iconSize: [32, 32],
+            iconAnchor: [16, 16],
+            popupAnchor: [0, -16]
+        });
+
+        // Initialize map at a default location
+        var map = L.map('map').setView([0, 0], 2);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            maxZoom: 19,
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        // Holder for the user marker
+        var userMarker = null;
+        
+        // Holder for place markers - maps placeId to marker
+        var placeMarkers = {};
+        
+        // Track which place is currently selected for dragging
+        var selectedPlaceId = null;
+
+        // Enable or disable dragging for a specific place marker
+        function setMarkerDraggable(placeId, draggable) {
+            try {
+                if (placeMarkers[placeId]) {
+                    placeMarkers[placeId].dragging.enabled(draggable);
+                    console.log('Marker dragging ' + (draggable ? 'enabled' : 'disabled') + ' for placeId: ' + placeId);
+                }
+            } catch (e) {
+                console.error('setMarkerDraggable error', e);
+            }
+        }
+
+        // Get the pixel coordinates of a marker
+        function getMarkerPixelPosition(placeId) {
+            try {
+                if (placeMarkers[placeId]) {
+                    var latlng = placeMarkers[placeId].getLatLng();
+                    var pixelPos = map.latLngToContainerPoint(latlng);
+                    return {
+                        x: pixelPos.x,
+                        y: pixelPos.y,
+                        lat: latlng.lat,
+                        lng: latlng.lng
+                    };
+                }
+                return null;
+            } catch (e) {
+                console.error('getMarkerPixelPosition error', e);
+                return null;
+            }
+        }
+
+        // Move a marker to new pixel coordinates (for dragging simulation)
+        function moveMarkerToPixel(placeId, pixelX, pixelY) {
+            try {
+                if (placeMarkers[placeId]) {
+                    var latlng = map.containerPointToLatLng([pixelX, pixelY]);
+                    placeMarkers[placeId].setLatLng(latlng);
+                    console.log('Marker moved to pixel (' + pixelX + ', ' + pixelY + ') -> lat/lng (' + latlng.lat + ', ' + latlng.lng + ')');
+                    return {
+                        lat: latlng.lat,
+                        lng: latlng.lng
+                    };
+                }
+                return null;
+            } catch (e) {
+                console.error('moveMarkerToPixel error', e);
+                return null;
+            }
+        }
+
+        // Persist marker drag (update final position)
+        function persistMarkerPosition(placeId, latitude, longitude) {
+            try {
+                if (placeMarkers[placeId]) {
+                    placeMarkers[placeId].setLatLng([latitude, longitude]);
+                    console.log('Marker position persisted for placeId: ' + placeId + ' at: ' + latitude + ', ' + longitude);
+                    return true;
+                }
+                return false;
+            } catch (e) {
+                console.error('persistMarkerPosition error', e);
+                return false;
+            }
+        }
+
+        // Add or move user marker and center map
+        function addUserMarker(lat, lon) {
+            try {
+                var latlng = [lat, lon];
+                if (userMarker) {
+                    userMarker.setLatLng(latlng);
+                } else {
+                    userMarker = L.marker(latlng, { 
+                        title: 'Вы здесь',
+                        icon: userMarkerIcon
+                    }).addTo(map);
+                    userMarker.bindPopup('📍 Вы здесь');
+                    userMarker._isUserMarker = true;  // Mark as user marker for later identification
+                    
+                    // Add click handler that signals to deselect places
+                    userMarker.on('click', function() {
+                        window.userMarkerClicked = 'true';
+                        console.log('User marker clicked - deselecting any selected place');
+                    });
+                }
+                userMarker.openPopup();
+                map.setView(latlng, 14);
+                console.log('User marker added at: ' + lat + ', ' + lon);
+            } catch (e) {
+                console.error('addUserMarker error', e);
+            }
+        }
+
+        // Get map center coordinates as string (for MAUI communication)
+        // Returns: "lat,lon" format which is easier to parse
+        function getMapCenter() {
+            try {
+                var c = map.getCenter();
+                return c.lat.toString() + ',' + c.lng.toString();
+            } catch (e) {
+                console.error('getMapCenter error', e);
+                return '0,0';
+            }
+        }
+
+        // Center map on specific coordinates with optional zoom level
+        function centerMapOnCoordinates(latitude, longitude, zoomLevel) {
+            try {
+                zoomLevel = zoomLevel || 14;  // Default zoom level
+                map.setView([latitude, longitude], zoomLevel);
+                console.log('[MapHTML] Map centered on: ' + latitude + ', ' + longitude + ' (zoom: ' + zoomLevel + ')');
+                return true;
+            } catch (e) {
+                console.error('centerMapOnCoordinates error', e);
+                return false;
+            }
+        }
+
+        // Update user marker position to new coordinates
+        function updateUserMarkerPosition(latitude, longitude) {
+            try {
+                if (userMarker) {
+                    userMarker.setLatLng([latitude, longitude]);
+                    console.log('[MapHTML] User marker updated to: ' + latitude + ', ' + longitude);
+                    return true;
+                } else {
+                    console.warn('User marker not yet created');
+                    return false;
+                }
+            } catch (e) {
+                console.error('updateUserMarkerPosition error', e);
+                return false;
+            }
+        }
+
+        // Add a single place marker (called after saving a new place)
+        function addPlaceMarker(place) {
+            try {
+                if (!place) return;
+                var lat = parseFloat(place.latitude || place.Latitude || place.lat);
+                var lon = parseFloat(place.longitude || place.Longitude || place.lon);
+                if (isNaN(lat) || isNaN(lon)) {
+                    console.error('Invalid place coordinates', place);
+                    return;
+                }
+                
+                var marker = L.marker([lat, lon], { 
+                    icon: placeMarkerIcon,
+                    draggable: false  // NEVER enable built-in drag
+                }).addTo(map);
+                var placeId = place.id || place.Id;
+                
+                // Store reference to marker and attach placeId
+                if (placeId) {
+                    placeMarkers[placeId] = marker;
+                    marker._placeId = placeId;
+                    marker._place = place;
+                }
+                
+                var title = place.title || place.Title || '';
+                var desc = place.description || place.Description || '';
+                var popup = '<strong>' + escapeHtml(title) + '</strong>' + (desc ? '<br/>' + escapeHtml(desc) : '');
+                marker.bindPopup(popup);
+                
+                // Add click handler for place markers - ONLY for selection, not dragging
+                marker.on('click', function() {
+                    if (window.onPlaceMarkerClicked && placeId) {
+                        window.onPlaceMarkerClicked(placeId);
+                        selectedPlaceId = placeId;
+                        console.log('Place marker selected: ' + placeId);
+                    }
+                });
+                
+                console.log('Place marker added: ' + title + ' at ' + lat + ', ' + lon + ' (ID: ' + placeId + ')');
+            } catch (e) {
+                console.error('addPlaceMarker error', e);
+            }
+        }
+
+        // Add multiple place markers from a JS array of objects
+        // Each place: { id, title, description, latitude, longitude }
+        function addPlaceMarkers(places) {
+            try {
+                if (!Array.isArray(places)) {
+                    console.warn('addPlaceMarkers: input is not an array', places);
+                    return;
+                }
+                var count = 0;
+                places.forEach(function (p) {
+                    try {
+                        var lat = parseFloat(p.latitude || p.Latitude || p.lat);
+                        var lon = parseFloat(p.longitude || p.Longitude || p.lon);
+                        if (isNaN(lat) || isNaN(lon)) {
+                            console.warn('Invalid coordinates in place', p);
+                            return;
+                        }
+                        var marker = L.marker([lat, lon], { 
+                            icon: placeMarkerIcon,
+                            draggable: false  // NEVER enable built-in drag
+                        }).addTo(map);
+                        var placeId = p.id || p.Id;
+                        
+                        // Store reference to marker and attach placeId
+                        if (placeId) {
+                            placeMarkers[placeId] = marker;
+                            marker._placeId = placeId;
+                            marker._place = p;
+                        }
+                        
+                        var title = p.title || p.Title || '';
+                        var desc = p.description || p.Description || '';
+                        var popup = '<strong>' + escapeHtml(title) + '</strong>' + (desc ? '<br/>' + escapeHtml(desc) : '');
+                        marker.bindPopup(popup);
+                        
+                        // Add click handler for place markers - ONLY for selection
+                        marker.on('click', function() {
+                            if (window.onPlaceMarkerClicked && placeId) {
+                                window.onPlaceMarkerClicked(placeId);
+                                selectedPlaceId = placeId;
+                                console.log('Place marker selected: ' + placeId);
+                            }
+                        });
+                        
+                        count++;
+                    } catch (inner) {
+                        console.error('addPlaceMarkers inner error', inner);
+                    }
+                });
+                console.log('Added ' + count + ' place markers');
+            } catch (e) {
+                console.error('addPlaceMarkers error', e);
+            }
+        }
+
+        // Remove a marker from map by placeId
+        function removePlaceMarker(placeId) {
+            try {
+                if (placeMarkers[placeId]) {
+                    map.removeLayer(placeMarkers[placeId]);
+                    delete placeMarkers[placeId];
+                    console.log('Marker removed for placeId: ' + placeId);
+                    return true;
+                }
+                console.warn('Marker not found for placeId: ' + placeId);
+                return false;
+            } catch (e) {
+                console.error('removePlaceMarker error', e);
+                return false;
+            }
+        }
+
+        // Simple HTML escape to avoid injection in popup
+        function escapeHtml(text) {
+            if (!text) return '';
+            return text.replace(/[&<>"']/g, function (c) {
+                return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+            });
+        }
+
+        // Handle long press on the map to trigger "Add Place" modal
+        // We'll use contextmenu event as a proxy for long press (right-click on desktop, long-press on mobile)
+        map.on('contextmenu', function(e) {
+            if (window.mapLongPressCallback) {
+                window.mapLongPressCallback(e.latlng.lat, e.latlng.lng);
+            }
+        });
+
+        // Handle map clicks on empty area (not on markers) to deselect places
+        map.on('click', function(e) {
+            // Check if click was on a marker by looking at the event
+            // Marker clicks don't propagate to map click handler OR they do but we can check the object
+            // In Leaflet, if you click on a marker, both marker.on('click') and map.on('click') fire
+            // We need to distinguish between the two
+            
+            // Try to detect if this was a marker click by checking if there's a marker at this location
+            var clickedOnMarker = false;
+            var clickPoint = e.containerPoint;
+            
+            // Check all markers to see if any are at the click location
+            for (var placeId in placeMarkers) {
+                try {
+                    var marker = placeMarkers[placeId];
+                    var markerPos = map.latLngToContainerPoint(marker.getLatLng());
+                    
+                    // If click is within ~30px of a marker center, consider it a marker click
+                    var distance = Math.sqrt(
+                        Math.pow(clickPoint.x - markerPos.x, 2) + 
+                        Math.pow(clickPoint.y - markerPos.y, 2)
+                    );
+                    
+                    if (distance < 30) {
+                        clickedOnMarker = true;
+                        break;
+                    }
+                } catch (e) {
+                    // Ignore errors and continue checking
+                }
+            }
+            
+            // Also check user marker
+            if (!clickedOnMarker && userMarker) {
+                try {
+                    var userPos = map.latLngToContainerPoint(userMarker.getLatLng());
+                    var distanceUser = Math.sqrt(
+                        Math.pow(clickPoint.x - userPos.x, 2) + 
+                        Math.pow(clickPoint.y - userPos.y, 2)
+                    );
+                    
+                    if (distanceUser < 30) {
+                        clickedOnMarker = true;
+                        // Signal user marker click to deselect any selected place
+                        window.userMarkerClicked = 'true';
+                        console.log('User marker clicked via map - deselecting place');
+                    }
+                } catch (e) {
+                    // Ignore errors
+                }
+            }
+            
+            // If not on marker, signal MAUI to deselect
+            if (!clickedOnMarker) {
+                window.mapClicked = 'true';
+                console.log('Map clicked on empty area - deselecting place');
+            }
+        });
+
+        // Expose functions to the global window so MAUI can call them via EvaluateJavaScriptAsync
+        window.addUserMarker = addUserMarker;
+        window.addPlaceMarker = addPlaceMarker;
+        window.addPlaceMarkers = addPlaceMarkers;
+        window.removePlaceMarker = removePlaceMarker;
+        window.getMapCenter = getMapCenter;
+        window.centerMapOnCoordinates = centerMapOnCoordinates;
+        window.updateUserMarkerPosition = updateUserMarkerPosition;
+        window.getMarkerPixelPosition = getMarkerPixelPosition;
+        window.moveMarkerToPixel = moveMarkerToPixel;
+        window.persistMarkerPosition = persistMarkerPosition;
+        
+        // Update marker position by ID
+        window.updateMarkerPosition = function(placeId, latitude, longitude) {
+            try {
+                if (placeMarkers[placeId]) {
+                    placeMarkers[placeId].setLatLng([latitude, longitude]);
+                    console.log('[MapHTML] Marker updated for placeId: ' + placeId + ' to (' + latitude + ', ' + longitude + ')');
+                    return true;
+                }
+                return false;
+            } catch (e) {
+                console.error('updateMarkerPosition error', e);
+                return false;
+            }
+        };
+
+        // FULLY MANUAL DRAGGING - NO BUILT-IN API
+        // ===========================================
+        
+        var isDraggingPlace = false;
+        var draggedPlaceId = null;
+        var dragStartScreenX = 0;
+        var dragStartScreenY = 0;
+
+        // STEP 1: Detect pointer down on map
+        document.addEventListener('pointerdown', function(e) {
+            if (!selectedPlaceId || !placeMarkers[selectedPlaceId]) {
+                console.log('[MapHTML] Pointer down but no selected place');
+                return;
+            }
+
+            // Get marker screen position
+            var marker = placeMarkers[selectedPlaceId];
+            var markerLatLng = marker.getLatLng();
+            var mapContainer = map._container;
+            var mapRect = mapContainer.getBoundingClientRect();
+            var markerScreenPos = map.latLngToContainerPoint(markerLatLng);
+            var markerScreenX = mapRect.left + markerScreenPos.x;
+            var markerScreenY = mapRect.top + markerScreenPos.y;
+
+            // Check if pointer is close to marker (within 40px)
+            var pointerX = e.clientX;
+            var pointerY = e.clientY;
+            var distToMarker = Math.sqrt(
+                Math.pow(pointerX - markerScreenX, 2) +
+                Math.pow(pointerY - markerScreenY, 2)
+            );
+
+            if (distToMarker < 40) {
+                // START DRAG
+                isDraggingPlace = true;
+                draggedPlaceId = selectedPlaceId;
+                dragStartScreenX = pointerX;
+                dragStartScreenY = pointerY;
+                
+                console.log('[MapHTML] DRAG START: placeId=' + draggedPlaceId + ', pointer at (' + pointerX + ', ' + pointerY + ')');
+                window.isDraggingPlace = 'true';
+                e.preventDefault();
+            }
+        }, false);
+
+        // STEP 2: Detect pointer move and move marker
+        document.addEventListener('pointermove', function(e) {
+            if (!isDraggingPlace || !draggedPlaceId || !placeMarkers[draggedPlaceId]) {
+                return;
+            }
+
+            // Get current screen coordinates
+            var currentScreenX = e.clientX;
+            var currentScreenY = e.clientY;
+
+            // Convert screen to map container relative coordinates
+            var mapContainer = map._container;
+            var mapRect = mapContainer.getBoundingClientRect();
+            var mapRelativeX = currentScreenX - mapRect.left;
+            var mapRelativeY = currentScreenY - mapRect.top;
+
+            // Convert container point to lat/lng
+            var newLatLng = map.containerPointToLatLng([mapRelativeX, mapRelativeY]);
+
+            // Update marker position
+            var marker = placeMarkers[draggedPlaceId];
+            marker.setLatLng(newLatLng);
+
+            console.log('[MapHTML] DRAGGING: marker moved to (' + newLatLng.lat.toFixed(6) + ', ' + newLatLng.lng.toFixed(6) + ')');
+
+            // Signal to MAUI that coordinates changed
+            window.markerCoordinatesChanged = JSON.stringify({
+                placeId: draggedPlaceId,
+                latitude: newLatLng.lat,
+                longitude: newLatLng.lng
+            });
+
+            e.preventDefault();
+        }, false);
+
+        // STEP 3: Detect pointer up and end drag
+        document.addEventListener('pointerup', function(e) {
+            if (!isDraggingPlace || !draggedPlaceId || !placeMarkers[draggedPlaceId]) {
+                return;
+            }
+
+            // Get final marker position
+            var marker = placeMarkers[draggedPlaceId];
+            var finalLatLng = marker.getLatLng();
+
+            console.log('[MapHTML] DRAG END: placeId=' + draggedPlaceId + ', final position (' + finalLatLng.lat + ', ' + finalLatLng.lng + ')');
+
+            // Signal to MAUI with final coordinates
+            window.markerDragEnded = JSON.stringify({
+                placeId: draggedPlaceId,
+                latitude: finalLatLng.lat,
+                longitude: finalLatLng.lng
+            });
+
+            window.isDraggingPlace = null;
+            isDraggingPlace = false;
+            draggedPlaceId = null;
+
+            e.preventDefault();
+        }, false);
+
+        // Prevent map pan while dragging
+        map.on('drag', function(e) {
+            if (isDraggingPlace) {
+                e.stop();
+            }
+        });
+    </script>
+</body>
+</html>

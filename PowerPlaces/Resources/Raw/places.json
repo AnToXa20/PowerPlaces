@@ -1,0 +1,16 @@
+[
+  {
+    "id": "1",
+    "title": "Old Oak",
+    "description": "A mighty oak with strange energy.",
+    "latitude": 51.5074,
+    "longitude": -0.1278
+  },
+  {
+    "id": "2",
+    "title": "Stone Circle",
+    "description": "An ancient stone circle.",
+    "latitude": 51.5007,
+    "longitude": -0.1246
+  }
+]

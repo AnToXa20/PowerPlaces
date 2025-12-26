@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage
+    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+    x:Class="PowerPlaces.Views.EditPlacePage"
+    Title="Редактировать место"
+    BackgroundColor="#0B0B0F">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="20" Spacing="15">
+            
+            <!-- Photo Section -->
+            <Label Text="Фото" FontSize="14" FontAttributes="Bold" TextColor="#FFFFFF" />
+            <Frame CornerRadius="10" Padding="0" HasShadow="True" BorderColor="#6A00FF">
+                <Grid HeightRequest="200">
+                    <Image 
+                        Source="{Binding CurrentPlace.PhotoPath, Converter={StaticResource PhotoPathToImageSourceConverter}}"
+                        Aspect="AspectFill" />
+                    <Button
+                        Text="Изменить фото"
+                        VerticalOptions="End"
+                        HorizontalOptions="Fill"
+                        Padding="0,10"
+                        BackgroundColor="#6A00FF"
+                        TextColor="White"
+                        CornerRadius="0"
+                        FontAttributes="Bold"
+                        Command="{Binding PickPhotoCommand}" />
+                </Grid>
+            </Frame>
+
+            <!-- Title Field -->
+            <Label Text="Название *" FontSize="14" FontAttributes="Bold" TextColor="#FFFFFF" />
+            <Entry 
+                Placeholder="Название места (обязательно)"
+                Text="{Binding CurrentPlace.Title}"
+                BackgroundColor="#333333"
+                TextColor="#FFFFFF"
+                PlaceholderColor="#888888"
+                FontSize="14" />
+
+            <!-- Description Field -->
+            <Label Text="Описание" FontSize="14" FontAttributes="Bold" TextColor="#FFFFFF" />
+            <Editor
+                Placeholder="Сведения об этом месте"
+                Text="{Binding CurrentPlace.Description}"
+                BackgroundColor="#333333"
+                TextColor="#FFFFFF"
+                PlaceholderColor="#888888"
+                FontSize="14"
+                HeightRequest="100" />
+
+            <!-- Tags Field -->
+            <Label Text="Теги (через запятую)" FontSize="14" FontAttributes="Bold" TextColor="#FFFFFF" />
+            <Entry
+                Placeholder="например: священное, древнее, мистическое"
+                Text="{Binding TagsString}"
+                BackgroundColor="#333333"
+                TextColor="#FFFFFF"
+                PlaceholderColor="#888888"
+                FontSize="14" />
+
+            <!-- Location Info (Read-only) -->
+            <Label Text="Расположение" FontSize="14" FontAttributes="Bold" TextColor="#FFFFFF" />
+            <Frame 
+                CornerRadius="8"
+                Padding="12"
+                HasShadow="False"
+                BorderColor="#6A00FF">
+                <Label Text="{Binding LocationInfo}" FontSize="12" TextColor="#E0E0E0" />
+            </Frame>
+
+            <!-- Created Date (Read-only) -->
+            <Label Text="Создано" FontSize="14" FontAttributes="Bold" TextColor="#FFFFFF" />
+            <Label 
+                Text="{Binding CurrentPlace.CreatedAt, StringFormat='{0:yyyy-MM-dd HH:mm:ss}'}"
+                FontSize="12"
+                TextColor="#B0B0B0" />
+
+            <!-- Spacer -->
+            <BoxView HeightRequest="20" />
+
+            <!-- Action Buttons -->
+            <Button
+                Text="Сохранить изменения"
+                Padding="10,15"
+                CornerRadius="16"
+                BackgroundColor="#6A00FF"
+                TextColor="White"
+                FontAttributes="Bold"
+                Clicked="OnSaveClicked" />
+
+            <Button
+                Text="Удалить место"
+                Padding="10,15"
+                CornerRadius="16"
+                BackgroundColor="#6A00FF"
+                TextColor="White"
+                FontAttributes="Bold"
+                Clicked="OnDeleteClicked" />
+
+            <Button
+                Text="Отмена"
+                Padding="10,15"
+                CornerRadius="16"
+                BackgroundColor="#6A00FF"
+                TextColor="White"
+                FontAttributes="Bold"
+                Clicked="OnCancelClicked" />
+
+        </VerticalStackLayout>
+    </ScrollView>
+
+</ContentPage>
